@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.SmartKharch" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#1E40AF</item>
+        <item name="colorPrimaryVariant">#1D4ED8</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+    </style>
+</resources>

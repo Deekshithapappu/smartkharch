@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="SmartKharch - UPI Expense Tracker & Gemini AI Advisor">
+  <title>SmartKharch - FinTrack AI</title>
+  
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css?v=fintrack2">
+</head>
+<body>
+
+  <!-- Stitch Header -->
+  <header>
+    <div class="header-left">
+      <div class="user-avatar">SK</div>
+      <div class="brand-name">
+        <span>💰</span> SmartKharch
+      </div>
+    </div>
+    <select id="globalMonthSelector" class="month-selector">
+      <!-- Populated via JS -->
+    </select>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: ADD EXPENSE (LOG PAYMENT) -->
+    <section id="tab-add" class="tab-content active">
+      <div class="glass-card">
+        <div class="section-header" style="margin-bottom: 20px;">
+          <div>
+            <h2 class="section-title" style="font-size: 1.3rem;">Log Payment</h2>
+            <p class="text-muted">Track your daily UPI & cash spending</p>
+          </div>
+        </div>
+        
+        <form id="addExpenseForm">
+          <!-- Stitch Big Amount Card -->
+          <div class="amount-card">
+            <div class="amount-label">AMOUNT</div>
+            <div class="amount-input-box">
+              <span class="currency-symbol">₹</span>
+              <input type="number" id="expenseAmount" class="amount-input" placeholder="0.00" step="0.01" required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Payee / Merchant</label>
+            <input type="text" id="expensePayee" placeholder="e.g. Swiggy, Uber, Amazon" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Expense Category</label>
+            <div class="category-grid" id="categorySelection">
+              <div class="category-card" data-val="food-dining">
+                <div class="category-icon">🍔</div>
+                <div class="category-label">Food</div>
+              </div>
+              <div class="category-card" data-val="transport">
+                <div class="category-icon">🚗</div>
+                <div class="category-label">Transport</div>
+              </div>
+              <div class="category-card" data-val="shopping">
+                <div class="category-icon">🛒</div>
+                <div class="category-label">Shopping</div>
+              </div>
+              <div class="category-card" data-val="recharges-bills">
+                <div class="category-icon">📱</div>
+                <div class="category-label">Bills</div>
+              </div>
+              <div class="category-card" data-val="rent-housing">
+                <div class="category-icon">🏠</div>
+                <div class="category-label">Rent</div>
+              </div>
+              <div class="category-card" data-val="health-medical">
+                <div class="category-icon">💊</div>
+                <div class="category-label">Health</div>
+              </div>
+              <div class="category-card" data-val="entertainment">
+                <div class="category-icon">🎬</div>
+                <div class="category-label">Fun</div>
+              </div>
+              <div class="category-card" data-val="education">
+                <div class="category-icon">📚</div>
+                <div class="category-label">Study</div>
+              </div>
+              <div class="category-card" data-val="transfers">
+                <div class="category-icon">💸</div>
+                <div class="category-label">Transfer</div>
+              </div>
+              <div class="category-card" data-val="emi-loan">
+                <div class="category-icon">🏦</div>
+                <div class="category-label">EMI</div>
+              </div>
+              <div class="category-card" data-val="utilities">
+                <div class="category-icon">⚡</div>
+                <div class="category-label">Utilities</div>
+              </div>
+              <div class="category-card" data-val="subscriptions">
+                <div class="category-icon">☕</div>
+                <div class="category-label">Subs</div>
+              </div>
+              <div class="category-card" data-val="others">
+                <div class="category-icon">🎁</div>
+                <div class="category-label">Other</div>
+              </div>
+            </div>
+            <input type="hidden" id="expenseCategory" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Payment Mode</label>
+            <div class="payment-modes" id="paymentModeSelection">
+              <div class="mode-pill selected" data-val="UPI">UPI</div>
+              <div class="mode-pill" data-val="Card">Card</div>
+              <div class="mode-pill" data-val="Cash">Cash</div>
+              <div class="mode-pill" data-val="Net Banking">Net Banking</div>
+            </div>
+            <input type="hidden" id="expenseMode" value="UPI">
+          </div>
+          
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="expenseDate" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Reason / Note</label>
+            <textarea id="expenseNote" rows="2" placeholder="What was this payment for?"></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="margin-top: 10px;">
+            <span>📥</span> Save to Spreadsheet
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 2: DASHBOARD -->
+    <section id="tab-dash" class="tab-content">
+      <!-- Stitch Balance Card -->
+      <div class="balance-card">
+        <div class="balance-header">
+          <span class="balance-label">Total Spent This Month</span>
+          <span class="badge-growth">📈 +2.4%</span>
+        </div>
+        <div class="balance-amount" id="dashboardTotal">₹0.00</div>
+        
+        <!-- Stitch AI Tip Banner -->
+        <div class="insight-banner">
+          <div class="insight-icon">💡</div>
+          <div class="insight-text">
+            You're spending 15% less on dining out this week. Great job staying under budget!
+          </div>
+        </div>
+      </div>
+      
+      <div class="glass-card">
+        <div class="section-header">
+          <h3 class="section-title">Category Breakdown</h3>
+        </div>
+        <div class="chart-container">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+      
+      <div class="glass-card">
+        <div class="section-header">
+          <h3 class="section-title">Daily Spending</h3>
+        </div>
+        <div class="chart-container">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+      
+      <div class="glass-card" id="topExpensesWidget">
+        <div class="section-header">
+          <h3 class="section-title">Recent Activity</h3>
+          <span class="section-link">View All</span>
+        </div>
+        <div id="topExpensesList">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY -->
+    <section id="tab-history" class="tab-content">
+      <div class="glass-card">
+        <div class="section-header">
+          <h2 class="section-title">Expense History</h2>
+          <button class="btn btn-secondary" onclick="downloadExcel()" style="padding: 8px 16px; font-size: 0.85rem;">📥 Export</button>
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+          <input type="text" id="searchHistory" placeholder="Search by payee, category, or note..." style="flex: 1;">
+        </div>
+        
+        <div class="drop-zone" id="csvDropZone">
+          <div class="drop-zone-icon">📄</div>
+          <h4 style="font-size: 1rem; font-weight: 700;">Import Bank Statement (CSV)</h4>
+          <p class="text-muted" style="font-size: 0.8rem; margin-top: 4px;">Drag & drop or tap to upload SBI, HDFC, ICICI statement</p>
+          <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
+        </div>
+        
+        <h3 class="section-title" style="margin-bottom: 12px; font-size: 1rem;">Transactions</h3>
+        <div id="historyList">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI ADVISOR -->
+    <section id="tab-ai" class="tab-content">
+      <!-- Stitch AI Purple Hero Card -->
+      <div class="ai-hero-card">
+        <div class="ai-badge">✨ GEMINI AI ASSISTANT</div>
+        <h2 class="ai-hero-title">Here is your savings advice for this month</h2>
+        <p class="ai-hero-desc">We analyze your recent spending patterns and find key areas where you can optimize your budget before the end of the month.</p>
+        
+        <button id="btnAnalyze" class="btn sparkle-btn" onclick="analyzeMonth()">
+          ✨ Analyze My Expenses
+        </button>
+      </div>
+      
+      <div id="aiReportCard" class="glass-card" style="display: none;">
+        <div class="section-header">
+          <h3 class="section-title">AI Spending Insights</h3>
+        </div>
+        <div id="aiReportContent" class="ai-report-content" style="margin-top: 10px;">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Stitch Clean Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-target="tab-add">
+      <span class="icon">➕</span>
+      <span>Log Payment</span>
+    </div>
+    <div class="nav-item" data-target="tab-dash">
+      <span class="icon">📊</span>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-item" data-target="tab-history">
+      <span class="icon">📋</span>
+      <span>History</span>
+    </div>
+    <div class="nav-item" data-target="tab-ai">
+      <span class="icon">🤖</span>
+      <span>AI Insights</span>
+    </div>
+  </nav>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="font-size: 1.1rem;">Edit Expense</h3>
+        <button class="close-modal" onclick="closeEditModal()">&times;</button>
+      </div>
+      <form id="editExpenseForm">
+        <input type="hidden" id="editExpenseId">
+        <div class="form-group">
+          <label>Amount</label>
+          <input type="number" id="editAmount" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>Payee / Merchant</label>
+          <input type="text" id="editPayee" required>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Save</button>
+          <button type="button" class="btn btn-danger" id="btnDeleteExpense">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js?v=fintrack2"></script>
+  
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(registrations => {
+        for (let registration of registrations) {
+          registration.unregister();
+        }
+      });
+      if ('caches' in window) {
+        caches.keys().then(names => {
+          for (let name of names) caches.delete(name);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
